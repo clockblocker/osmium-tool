@@ -4,9 +4,11 @@
 #include "util.hpp"
 
 #include <osmium/osm/entity_bits.hpp>
+#include <rfl/json.hpp>
 
 #include <sstream>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -143,4 +145,20 @@ TEST_CASE("ends_with") {
     REQUIRE(ends_with("some.file.json", ".json"));
     REQUIRE(ends_with("file.osm.bz2", ".bz2"));
     REQUIRE(ends_with("file.osm.bz2", ".osm.bz2"));
+}
+
+TEST_CASE("reflect-cpp JSON round-trip") {
+    struct OsmSmokeRecord {
+        std::string highway;
+        int lanes{};
+        std::vector<std::string> tags;
+    };
+
+    const OsmSmokeRecord original{"primary", 4, {"lit", "paved"}};
+    const std::string encoded = rfl::json::write(original);
+    const auto decoded = rfl::json::read<OsmSmokeRecord>(encoded);
+    REQUIRE(decoded.has_value());
+    REQUIRE(decoded.value().highway == original.highway);
+    REQUIRE(decoded.value().lanes == original.lanes);
+    REQUIRE(decoded.value().tags == original.tags);
 }

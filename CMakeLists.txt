@@ -180,6 +180,14 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     add_definitions(-Wno-stringop-overread)
 endif()
 
+include(FetchContent)
+FetchContent_Declare(
+    reflectcpp
+    GIT_REPOSITORY https://github.com/clockblocker/reflect-cpp.git
+    GIT_TAG upstream-queue-for-build-cmake
+)
+FetchContent_MakeAvailable(reflectcpp)
+
 # Force RelWithDebInfo build type if none was given
 if(CMAKE_BUILD_TYPE)
     set(build_type ${CMAKE_BUILD_TYPE})
